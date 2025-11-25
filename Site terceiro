@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifa do Terceirão - Churrasqueira</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f8f8f8;
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+    }
+
+    h1 {
+        color: #d40000;
+        margin-bottom: 5px;
+    }
+
+    .descricao {
+        max-width: 600px;
+        margin: auto;
+        font-size: 18px;
+        color: #333;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 8px;
+        max-width: 600px;
+        margin: 30px auto;
+    }
+
+    .num {
+        padding: 12px;
+        background: white;
+        border: 2px solid #aaa;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        user-select: none;
+    }
+
+    .num.selected {
+        background: #ff0000;
+        color: white;
+        border-color: #770000;
+    }
+
+    .painel {
+        margin-top: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+        box-shadow: 0 0 10px #ccc;
+    }
+
+    input {
+        width: 90%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #aaa;
+        margin-bottom: 15px;
+        font-size: 16px;
+    }
+
+    button {
+        width: 90%;
+        padding: 15px;
+        font-size: 18px;
+        background: #d40000;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .pixBox {
+        margin-top: 25px;
+        background: #fff7f7;
+        padding: 20px;
+        border-radius: 10px;
+        display: none;
+    }
+
+    .qr {
+        margin-top: 15px;
+    }
+</style>
+
+<script>
+function gerarQRCode(texto) {
+    const url = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" + encodeURIComponent(texto);
+    return url;
+}
+
+let selecionados = [];
+
+function selecionarNumero(num) {
+    const max = 5;
+
+    if (selecionados.includes(num)) {
+        selecionados = selecionados.filter(n => n !== num);
+        document.getElementById("n" + num).classList.remove("selected");
+    } else {
+        if (selecionados.length >= max) {
+            alert("Você só pode escolher no máximo 5 números!");
+            return;
+        }
+        selecionados.push(num);
+        document.getElementById("n" + num).classList.add("selected");
+    }
+
+    document.getElementById("escolhidos").innerText = selecionados.join(", ");
+}
+
+function confirmarCompra() {
+    const nome = document.getElementById("nome").value.trim();
+    const pixChave = "120.283.439-66";
+
+    if (nome === "") {
+        alert("Digite seu nome!");
+        return;
+    }
+    if (selecionados.length === 0) {
+        alert("Selecione pelo menos um número!");
+        return;
+    }
+
+    const textoPIX = `Pagamento da Rifa do Terceirão\nNome: ${nome}\nNúmeros: ${selecionados.join(", ")}\nTotal: R$ ${(selecionados.length * 5).toFixed(2)}\nChave PIX: ${pixChave}`;
+
+    document.getElementById("pixArea").style.display = "block";
+    document.getElementById("pixChave").innerText = pixChave;
+    document.getElementById("qrCode").src = gerarQRCode(textoPIX);
+}
+
+function copiarChave() {
+    const chave = "120.283.439-66";
+    navigator.clipboard.writeText(chave);
+    alert("Chave PIX copiada!");
+}
+</script>
+
+</head>
+<body>
+
+<h1>🎉 Rifa do Terceirão 🎉</h1>
+<h2>Prêmio: Churrasqueira novinha 🍖🔥</h2>
+<img src="https://i.imgur.com/pbFf6u3.png" width="250">
+
+<p class="descricao">
+    Participe da nossa rifa! Cada número custa <b>R$5,00</b>.
+    Escolha até <b>5 números</b> entre 1 e 200.
+</p>
+
+<h2>Escolha seus números:</h2>
+
+<div class="grid">
+<script>
+for (let i = 1; i <= 200; i++) {
+    document.write(`<div id="n${i}" class="num" onclick="selecionarNumero(${i})">${i}</div>`);
+}
+</script>
+</div>
+
+<div class="painel">
+    <h3>Números escolhidos:</h3>
+    <p id="escolhidos" style="font-size:18px; font-weight:bold;">Nenhum</p>
+
+    <input id="nome" placeholder="Seu nome completo">
+
+    <button onclick="confirmarCompra()">Confirmar Compra</button>
+</div>
+
+<div id="pixArea" class="pixBox">
+    <h2>Pagamento via PIX</h2>
+    <p><b>Chave PIX (CPF):</b> <span id="pixChave"></span></p>
+
+    <button onclick="copiarChave()">Copiar chave PIX</button>
+
+    <div class="qr">
+        <img id="qrCode" width="250">
+    </div>
+
+    <p style="margin-top:10px;">Após pagar, envie o comprovante no WhatsApp:</p>
+    <h3>📞 +55 43 99610-4385</h3>
+</div>
+
+</body>
+</html>
